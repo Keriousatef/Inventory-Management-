@@ -56,12 +56,6 @@ const char *CATEGORIES[] = {
 };
 const size_t NUM_CATEGORIES = sizeof(CATEGORIES) / sizeof(CATEGORIES[0]);
 // size of the array is 8bytes*10 slots divided by 8bytes = 10 slots
-static void flushRestOfLine(void) {
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {
-    }
-    // to 
-}
 
 void readLine(char *buf, size_t size) {
     if (size == 0) 
@@ -172,16 +166,21 @@ void loadProducts(struct Product **p, size_t *productCount, size_t *nextProductI
 
     char line[512];
     while (fgets(line, sizeof(line), f) != NULL) {
-        struct Product temp = {0};
-        sscanf(line, "%d|%llu|%99[^|]|%99[^|]|%lf|%d",
-            &temp.id, &temp.barcode, temp.name,
-            temp.category, &temp.price, &temp.quantity);
-            (*p)[*productCount] = temp;
-            (*productCount)++;
-            if (temp.id > 0 && (size_t)temp.id >= *nextProductId) {
-                *nextProductId = (size_t)temp.id + 1;
-            }
-        }
+    if (*productCount >= PR_NUM) {
+        break;
+    }
+    struct Product temp = {0};
+    if (sscanf(line, "%d|%llu|%99[^|]|%99[^|]|%lf|%d",
+               &temp.id, &temp.barcode, temp.name,
+               temp.category, &temp.price, &temp.quantity) != 6) {
+        continue;
+    }
+    (*p)[*productCount] = temp;
+    (*productCount)++;
+    if (temp.id > 0 && (size_t)temp.id >= *nextProductId) {
+        *nextProductId = (size_t)temp.id + 1;
+    }
+}
     fclose(f);
     return;
 }
@@ -289,7 +288,7 @@ struct Product *addProduct(struct Product *inventory, size_t *productCount, size
         }
         newProduct.category[0] = '\0';
         categoryChoice = readInt("Choice:\n");
-    } while (categoryChoice < 1 || categoryChoice > NUM_CATEGORIES);
+    } while (categoryChoice < 1 || (size_t)categoryChoice > NUM_CATEGORIES);
     strcpy(newProduct.category, CATEGORIES[categoryChoice - 1]);
 
 
@@ -353,14 +352,16 @@ void sortProductsByNumber(struct Product *inventory, size_t productCount, char c
 
 int charCompare(const char *a, const char *b)
 {
-    for (size_t i = 0; a[i] != '\0' || b[i] != '\0'; i++) {
-        unsigned char ca = (unsigned char)a[i];
-        unsigned char cb = (unsigned char)b[i];
-        if (tolower(ca) != tolower(cb)) {
+    for (size_t i = 0; ; i++) {
+        int ca = tolower((unsigned char)a[i]);
+        int cb = tolower((unsigned char)b[i]);
+        if (ca != cb) {
+            return ca - cb;
+        }
+        if (ca == '\0') {
             return 0;
         }
     }
-    return 1;
 }
 
 void sortProductsByText(struct Product *inventory, size_t productCount, char field)
@@ -433,22 +434,24 @@ void sortInventory(struct Product *inventory, size_t productCount)
 
 void lowStockCheck(struct Product *inventory, size_t productCount)
 {
-    int min = readInt("Enter the low stock least number to check: ");
-    if (min < 0) {
-        printf("The minimum stock cannot be negative. Please enter a valid number.\n");
-        lowStockCheck(inventory, productCount);
-    } else {
+    int min;
+    do {
+        min = readInt("Enter the low stock least number to check: ");
+        if (min < 0) {
+            printf("The minimum stock cannot be negative. Please enter a valid number.\n");
+        }
+    } while (min < 0);
+
     int found = 0;
     for (size_t i = 0; i < productCount; i++) {
         if (inventory[i].quantity < min) {
             printProduct(&inventory[i], 1);
-                found = 1;
-            }
+            found = 1;
         }
-        if (found == 0) {
-            printf("No products found with stock below the minimum.\n");
-            return;
-        }
+    }
+    if (found == 0) {
+        printf("No products found with stock below the minimum.\n");
+        return;
     }
     printf("Products with stock below %d:\n", min);
 }
@@ -463,6 +466,11 @@ void addStock(struct Product *inventory, size_t productCount)
             int stockIn = readInt("Enter stock to add: ");
             if (stockIn < 0) {
                 printf("Stock in cannot be negative.\n");
+                return;
+            }
+            if (inventory[i].quantity < 0 ||
+                stockIn > INT_MAX - inventory[i].quantity) {
+                printf("Stock quantity would exceed the supported range.\n");
                 return;
             }
             inventory[i].quantity += stockIn;
@@ -486,9 +494,10 @@ void removeStock(struct Product *inventory, size_t productCount)
                 printf("Stock out cannot be negative.\n");
                 return;
             }
-            inventory[i].quantity -= stockout;
-            if (inventory[i].quantity < 0) {
+            if (inventory[i].quantity <= 0 || stockout >= inventory[i].quantity) {
                 inventory[i].quantity = 0;
+            } else {
+                inventory[i].quantity -= stockout;
             }
             printProduct(&inventory[i], 1);
             printf("Stock updated successfully.\n");
@@ -531,6 +540,10 @@ void searchAndEditProduct(struct Product *inventory, size_t productCount)
                 case 1: {
                     printf("Enter new product name:\n");
                     readLine(inventory[i].name, sizeof(inventory[i].name));
+                    if (inventory[i].name[0] == '\0') {
+                        printf("Product name cannot be empty.\n");
+                        return;
+                    }
                     printf("Product updated successfully.\n");
                     printProduct(&inventory[i], 1);
                     return;
@@ -551,21 +564,30 @@ void searchAndEditProduct(struct Product *inventory, size_t productCount)
                     return;
                 }
                 case 3: {
-                    inventory[i].price = readDouble("Enter new price: ");
+                    double newPrice = readDouble("Enter new price: ");
+                    if (newPrice <= 0.0) {
+                        printf("Price cannot be negative or zero.\n");
+                        return;
+                    }
+                    inventory[i].price = newPrice;
                     printf("Product updated successfully.\n");
                     printProduct(&inventory[i], 1);
                     return;
                 }
                 case 4: {
-                    inventory[i].quantity = readInt("Enter new quantity: ");
-
+                    int newQuantity = readInt("Enter new quantity: ");
+                    if (newQuantity < 0) {
+                        printf("Quantity cannot be negative.\n");
+                        return;
+                    }
+                    inventory[i].quantity = newQuantity;
                     printf("Product updated successfully.\n");
                     printProduct(&inventory[i], 1);
                     return;
                 }
                 default:
                     printf("Invalid choice.\n");
-                    searchAndEditProduct(inventory, productCount);
+                    return;
             }
         }
     }
@@ -579,7 +601,7 @@ void searchByName(struct Product *inventory, size_t productCount)
     readLine(name, sizeof(name));
     int found = 0;
     for (size_t i = 0; i < productCount; i++) {
-        if (charCompare(inventory[i].name, name)) {
+        if (charCompare(inventory[i].name, name) == 0) {
             printProduct(&inventory[i], 1);
             found = 1;
         }
@@ -605,7 +627,7 @@ void searchByCategory(struct Product *inventory, size_t productCount)
     const char *chosenCategory = CATEGORIES[categoryChoice-1];
     int found = 0;
     for (size_t i = 0; i < productCount; i++) {
-        if (charCompare(inventory[i].category, chosenCategory)) {
+        if (charCompare(inventory[i].category, chosenCategory) == 0) {
             printProduct(&inventory[i], 1);
             found = 1;
         }

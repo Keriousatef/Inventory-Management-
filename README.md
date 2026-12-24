@@ -40,7 +40,6 @@ Sales Invoicing: Create sales invoices that validate available stock, calculate 
 #include <math.h>
 
 
-Note: Always use option 10. Exit to close the program so that your latest inventory and invoice changes are saved to disk.
 
 # Data files formate:
 
@@ -57,5 +56,6 @@ invoice_id|item_count|product_id|product_name|quantity_sold|unit_price|invoice_t
 # Set up
 
 save app.c with products.txt and invoices.txt in the same folder and run app.c
+Note: Always use option 10. Exit to close the program so that your latest inventory and invoice changes are saved to disk.
 
 

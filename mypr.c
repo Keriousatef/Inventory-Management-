@@ -29,7 +29,7 @@ void printMenu(void)
     printf("4. Sort Inventory\n"); // sortInventory 
     printf("5. Delete Item\n"); // removeProduct
     printf("6. Stock In\n"); // addStock 
-    printf("7. stock Out\n"); // changeStock
+    printf("7. stock Out\n"); // removeStock
     printf("8. Check Low Stock\n"); // lowStockCheck
     printf("9. Enter an invoice\n");// sellingInvoice
     printf("10. Exit\n");
@@ -361,6 +361,18 @@ void sortProductsByNumber(struct Product *inventory, size_t productCount, char c
     }
 }
 
+int charCompare(const char *a, const char *b)
+{
+    for (size_t i = 0; a[i] != '\0' || b[i] != '\0'; i++) {
+        unsigned char ca = (unsigned char)a[i];
+        unsigned char cb = (unsigned char)b[i];
+        if (tolower(ca) != tolower(cb)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void sortProductsByText(struct Product *inventory, size_t productCount, char field)
 {
     for (size_t i = 0; i < productCount; i++) {
@@ -369,9 +381,9 @@ void sortProductsByText(struct Product *inventory, size_t productCount, char fie
             bool swap = false;
 
             if (field == 'n') {
-                swap = strcmp(inventory[j].name, inventory[j + 1].name) > 0;
+                swap = charCompare(inventory[j].name, inventory[j + 1].name) > 0;
             } else if (field == 'c') {
-                swap = strcmp(inventory[j].category, inventory[j + 1].category) > 0;
+                swap = charCompare(inventory[j].category, inventory[j + 1].category) > 0;
             }
 
             if (swap) {
@@ -472,6 +484,30 @@ void addStock(struct Product *inventory, size_t productCount)
     printf("No product found with ID %d.\n", id);
 }
 
+void removeStock(struct Product *inventory, size_t productCount)
+{
+    int id = readInt("Enter product ID: ");
+
+    for(size_t i = 0; i < productCount; i++) {
+        if (inventory[i].id == id) {
+            printProduct(&inventory[i], 1);
+            int stockout = readInt("Enter stock to remove: ");
+            if (stockout < 0) {
+                printf("Stock out cannot be negative.\n");
+                return;
+            }
+            inventory[i].quantity -= stockout;
+            if (inventory[i].quantity < 0) {
+                inventory[i].quantity = 0;
+            }
+            printProduct(&inventory[i], 1);
+            printf("Stock updated successfully.\n");
+            return;
+        }
+    }
+    printf("No product found with ID %d.\n", id);
+}
+
 void removeProduct(struct Product *inventory, size_t *productCount)
 {
     int id = readInt("Enter product ID to remove: ");
@@ -546,18 +582,6 @@ void searchAndEditProduct(struct Product *inventory, size_t productCount)
     printf("No product found with ID %d.\n", id);
 }
 
-int charCompare(const char *a, const char *b)
-{
-    for (size_t i = 0; a[i] != '\0' || b[i] != '\0'; i++) {
-        unsigned char ca = (unsigned char)a[i];
-        unsigned char cb = (unsigned char)b[i];
-        if (tolower(ca) != tolower(cb)) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 void searchByName(struct Product *inventory, size_t productCount)
 {
     char name[100];
@@ -614,7 +638,7 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
 
     int number_pr = readInt("Enter number of products to sell: ");
     if (number_pr < 1 || (size_t)number_pr > PR_NUM) {
-        printf("Enter a product count between 1 and %zu.\n", PR_NUM);
+        printf("Enter a product count between 1 and %d.\n", PR_NUM);
         return;
     }
 
@@ -671,28 +695,6 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
     printf("\nInvoice #%zu saved. Total: %.2lf\n",newInvoice.in_id, newInvoice.totalPrice);
 }
 
-void changeStock(struct Product *inventory, size_t productCount)
-{
-    int id = readInt("Enter product ID to change stock: ");
-    int flag = 0;
-    for(size_t j = 0; j < productCount; j++) {
-        if (inventory[j].id == id) {
-            flag = 1;
-            printProduct(&inventory[j], 1);
-            int newStock = readInt("Enter new stock quantity: ");
-            if (newStock < 0) {
-                printf("Invalid stock quantity. Please enter a non-negative value.\n");
-                return;
-            }
-            inventory[j].quantity = newStock;
-            printf("Stock for product %s updated to %d.\n", inventory[j].name, inventory[j].quantity);
-            break;
-        }
-    }
-    if(flag == 0) {
-        printf("No product found with ID %d.\n", id);
-    }
-}
 
 
 int main(void)
@@ -744,7 +746,7 @@ int main(void)
                 addStock(inventory, productCount);
                 break;
             case 7:
-                changeStock(inventory, productCount);
+                removeStock(inventory, productCount);
                 break;
             case 8:
                 lowStockCheck(inventory, productCount);

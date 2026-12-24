@@ -1,0 +1,102 @@
+1|6223002641604|Catafast 50mg 9sachets|Pain and Inflammation|72.00|8
+2|6223002450145|Conventin 400mg|Nerves and Migraine|150.00|0
+3|6222010611333|panadol advance 48 tab|Pain and Inflammation|92.00|18
+4|6221151004691|Fawar fruit eff 6pak|Digestive System|24.00|4
+5|6223013532250|Panadol acute cold and flu 20tab|Cold, Cough and Allergy|62.00|25
+6|6224003225213|gabimash 800 tab|Nerves and Migraine|216.00|0
+7|6221151005827|Rani-f eff.6sach|Digestive System|42.00|7
+8|6221075051207|Oplex syrup|Cold, Cough and Allergy|31.00|6
+9|6223013531642|Otrivin Adult 1%drops|Cold, Cough and Allergy|24.00|7
+10|6223003992248|doliprane 1000 mg 15tablets|Pain and Inflammation|48.00|0
+11|6223003990602|Flagyl 500 tab|Antibiotic|34.00|12
+12|6221025030733|Alphintern30tab|Pain and Inflammation|87.00|7
+13|6222010610800|Panadol cold and flu day|Cold, Cough and Allergy|76.00|4
+14|6223002641857|Voltaren 75mg 6amp|Pain and Inflammation|102.00|1
+15|6221075031735|Dexamethasone 3 amp|Pain and Inflammation|36.00|4
+16|6221050032689|Aspirin Bayer Adult 30 tab|Pain and Inflammation|78.00|12
+17|3664798001105|Maalox Lemon 20sach|Digestive System|120.00|0
+18|6221045011279|Augmentin 1g14tab|Antibiotic|210.00|3
+19|6221508010726|Streptoquine 20tab|Digestive System|46.00|4
+20|6222006501419|Coloverin D30 tab|Digestive System|105.00|2
+21|6221163007994|gaptin 400mg 30cap|Nerves and Migraine|156.00|0
+22|6221043012414|Vitacide C eff 12T|Vitamins and Supplements|54.00|21
+23|6223002641895|Cataflam 50mg tab|Pain and Inflammation|86.00|2
+24|6223003990350|Bi-profenid 150mg tab|Pain and Inflammation|54.00|2
+25|8002660038265|brufen 400 30tab|Pain and Inflammation|78.00|2
+26|6221042070033|Eucarbon 30tab|Digestive System|135.00|3
+27|6221051011317|Congestal 20tab|Cold, Cough and Allergy|50.00|21
+28|0|Controloc40 mg 14tab|Digestive System|188.00|7
+29|6221025032348|Concor 5mg30tab|Heart and Blood|72.00|13
+30|6223003579883|Nevilob 5mg 21tab|Heart and Blood|99.00|4
+31|6224001007224|Kenacomb cream|Skin and Mouth|36.00|26
+32|6222006500429|Powercaps 20caps|Cold, Cough and Allergy|40.00|20
+33|6221045001829|Zyrtec 20tab|Cold, Cough and Allergy|100.00|4
+34|6222012401840|Night calm 3mg 30tab|Vitamins and Supplements|105.00|0
+35|6221075031742|depovit 5ampoule|Vitamins and Supplements|85.00|8
+36|6224010273856|milga advance 30 tablets|Vitamins and Supplements|150.00|7
+37|6221042164138|Omega 3Plus 30cap|Vitamins and Supplements|135.00|3
+38|6222006500900|Power cold&flu 20 Tab|Cold, Cough and Allergy|42.00|25
+39|6224009967544|Milga 40Tab|Vitamins and Supplements|108.00|6
+40|8002660037633|Ganaton 50mg 30tab|Digestive System|90.00|2
+41|6221088010574|Larypro 20tab|Cold, Cough and Allergy|44.00|2
+42|6221025032331|Concor Cor2.5mg30tab|Heart and Blood|60.00|10
+43|8002660037688|brufen 600 30tab|Pain and Inflammation|99.00|2
+44|6222010610640|Panadol extra 24tab|Pain and Inflammation|58.00|4
+45|6223002570058|All-vent syrup|Cold, Cough and Allergy|34.00|8
+46|6223007356718|thiotacid comp 600mg 30 tab|Vitamins and Supplements|249.00|3
+47|6221151005353|spasmo-digestin 3strips tab|Digestive System|78.00|11
+48|6221025022431|Antinal 24cap|Digestive System|52.00|5
+49|6221060001101|Rivo tablets 200 tab|Pain and Inflammation|7.00|46
+50|6223003991388|Telfast 180mg20T|Cold, Cough and Allergy|160.00|3
+51|6223002144921|Ambezim 30tab|Pain and Inflammation|102.00|5
+52|6223003960704|Diamicron60 M30|Diabetes|156.00|5
+53|6221042216011|Acetylcistein 600mg 10pak|Cold, Cough and Allergy|70.00|14
+54|5000158071896|Gaviscon double action sachet|Digestive System|288.00|3
+55|6221060001231|Phenadone syrup|Cold, Cough and Allergy|37.00|4
+56|6221043010328|Aspocid infant 30 tab|Heart and Blood|35.00|9
+57|6221151511632|Clavimox 1gm tab|Antibiotic|130.00|2
+58|0|Janumet 50/1000mg|Diabetes|674.00|1
+59|6221068001158|Anallerge 4 60tab|Cold, Cough and Allergy|30.00|9
+60|6221508220422|vidrop oral drop|Vitamins and Supplements|26.00|7
+61|6221075030042|Ketolac 5amp|Pain and Inflammation|60.00|6
+62|0|zithromax500mg 3cap|Antibiotic|160.00|3
+63|0|Galvus Met 50/1000mg|Diabetes|315.00|4
+64|6221032330697|Nostamine 15ml drops|Cold, Cough and Allergy|22.00|3
+65|6221508017114|Pantoloc-40 14tab|Digestive System|102.00|2
+66|6221042134025|Claritine 20tab|Cold, Cough and Allergy|110.00|0
+67|6221025014399|Xithrone 500 mg 3caps|Antibiotic|63.00|1
+68|6221060008964|Amigrain adco 30tab|Nerves and Migraine|93.00|7
+69|6221025022547|Hibiotic 1000mg tab|Antibiotic|173.00|2
+70|6221068000397|Flatidyl 30tab|Digestive System|54.00|2
+71|6223000170595|Septazol 10tab|Antibiotic|17.00|15
+72|6221180001913|Viagra 100mg 4tab|Urinary and Sexual Health|144.00|2
+73|6223002641710|Tegretol 200 mg30tab|Nerves and Migraine|89.00|3
+74|6221076120896|Ketofan 50 30tab|Pain and Inflammation|45.00|6
+75|6221032241108|Betaderm cream|Skin and Mouth|18.00|5
+76|6223003960155|Natrilix SR30tab|Heart and Blood|85.00|9
+77|4019338608846|Librax 30tab|Digestive System|48.00|0
+78|6221025049032|Rowatinex 30cap|Urinary and Sexual Health|93.00|7
+79|6221032220394|cetal syrup|Pain and Inflammation|31.00|4
+80|6223013531611|Voltaren emulgel 25gm|Pain and Inflammation|39.00|4
+81|6223003960070|Daflon 500 mg 30 tab|Heart and Blood|236.00|2
+82|6221032116666|Flumox 1gm tab|Antibiotic|92.00|3
+83|6221025003843|Antodine 40 mg 30tab|Digestive System|93.00|6
+84|6222003700204|Fucidin cream 15gm|Skin and Mouth|56.00|3
+85|6221050010809|Devarol s 1amp|Vitamins and Supplements|34.00|2
+86|6224001078019|Feroglobin B12 cap|Vitamins and Supplements|210.00|2
+87|5000456055383|nexium 40 mg|Digestive System|488.00|0
+88|6223002642168|exforge 5mg/160mg|Heart and Blood|218.00|3
+89|6221032131522|Flumox 500mg cap|Antibiotic|71.00|2
+90|6221151003427|Declophen 75 3amp|Pain and Inflammation|36.00|1
+91|6221025040084|Urivin eff 10pack|Urinary and Sexual Health|31.00|6
+92|6221094018861|Omez 20mg|Digestive System|56.00|2
+93|6222003701324|Glucophage 1000 mg tablets|Diabetes|54.00|15
+94|3574661771267|Motilium 40tab|Digestive System|100.00|3
+95|6222003701676|Glucophage 500mg 50tab|Diabetes|60.00|8
+96|6221180000602|Dalacin C 300mg cap|Antibiotic|114.00|3
+97|6221032115652|Ator 20mg 10tab|Heart and Blood|79.00|6
+98|6223003570224|Clopex 75mg 30tab|Heart and Blood|150.00|2
+99|6221180000893|celebrex 200 mg 15 cap|Pain and Inflammation|198.00|2
+100|0|Cialis 20mg 2tab|Urinary and Sexual Health|237.00|1
+101|60023135689|flagyl|Cold, Cough and Allergy|50.00|5
+102|5319601227|MEDTEST|D|66.00|4

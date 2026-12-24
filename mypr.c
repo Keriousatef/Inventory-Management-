@@ -59,6 +59,20 @@ struct Invoice {
     double totalPrice;
 };
 
+const char *CATEGORIES[] = {
+    "Pain and Inflammation", "Digestive System", "Cold, Cough and Allergy",
+    "Antibiotic", "Vitamins and Supplements", "Heart and Blood", "Diabetes",
+    "Nerves and Migraine", "Urinary and Sexual Health", "Skin and Mouth"
+};
+const size_t NUM_CATEGORIES = sizeof(CATEGORIES) / sizeof(CATEGORIES[0]);
+// size of the array is 8bytes*10 slots divided by 8bytes = 10 slots
+static void flushRestOfLine(void) {
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF) {
+    }
+    // to 
+}
+
 void readLine(char *buf, size_t size) {
     if (size == 0) 
         return;
@@ -75,10 +89,9 @@ int readInt(const char *prompt) {
     char buf[128];
     printf("%s", prompt);
     if (fgets(buf, sizeof(buf), stdin) == NULL) {
-        printf("Input error.\n");
-        return 0;
-    }
-
+         printf("Input error.\n");
+         return 0;
+        }
     buf[strcspn(buf, "\r\n")] = '\0';
     // strcspn -> finds index of \r\n the it is replaced by \0 "string terminator"
     errno = 0;
@@ -86,37 +99,37 @@ int readInt(const char *prompt) {
     long value = strtol(buf, &end, 10);
 
     if (buf[0] == '\0' || *end != '\0') {
-        printf("Invalid integer. ");
-        return 0;
+    printf("Invalid integer. ");
+    return 0;
     }
     if (errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        printf("Integer out of range. ");
-        return 0;
-       }
+    printf("Integer out of range. ");
+    return 0;
+    }
     return (int)value;
 }
 
 double readDouble(const char *prompt) {
     char buf[128];
-        printf("%s", prompt);
-        if (fgets(buf, sizeof(buf), stdin) == NULL) {
-            printf("Input error.\n");
-            return 0;
-        }
+    printf("%s", prompt);
+    if (fgets(buf, sizeof(buf), stdin) == NULL) {
+        printf("Input error.\n");
+        return 0;
+    }
 
-        buf[strcspn(buf, "\r\n")] = '\0';
-        errno = 0;
-        char *end;
-        double value = strtod(buf, &end);
+    buf[strcspn(buf, "\r\n")] = '\0';
+    errno = 0;
+    char *end;
+    double value = strtod(buf, &end);
 
-        if (buf[0] == '\0' || *end != '\0') {
-            printf("Invalid number. ");
-            return 0;
-        }
-        if (errno == ERANGE || !isfinite(value)) {
-            printf("Number out of range. ");
-            return 0;
-        }
+    if (buf[0] == '\0' || *end != '\0') {
+        printf("Invalid number. ");
+        return 0;
+    }
+    if (errno == ERANGE || !isfinite(value)) {
+        printf("Number out of range. ");
+        return 0;
+    }
 
         return value;
 }
@@ -128,12 +141,11 @@ unsigned long long readBarcode(const char *prompt) {
         printf("Input error.\n");
         return 0;
     }
-
     buf[strcspn(buf, "\r\n")] = '\0';
     if (buf[0] == '\0' || buf[0] == '-') {
         printf("Invalid barcode. ");
         return 0;
-    }
+        }
 
     errno = 0;
     char *end;
@@ -142,7 +154,7 @@ unsigned long long readBarcode(const char *prompt) {
         printf("Invalid barcode. ");
         return 0;
     }
-    return value;
+        return value;
 }
 
 void printProduct(struct Product *product, size_t productCount)
@@ -158,8 +170,9 @@ void printProduct(struct Product *product, size_t productCount)
     }
 }
 
-void loadProducts(struct Product p[], int max, size_t *productCount) {
+void loadProducts(struct Product **p, size_t *productCount, size_t *nextProductId) {
     *productCount = 0;
+    *nextProductId = 1;
 
     FILE *f = fopen("products.txt", "r");
     if (f == NULL) {
@@ -167,17 +180,19 @@ void loadProducts(struct Product p[], int max, size_t *productCount) {
         return;
     }
 
-    int n = 0;
     char line[512];
-    while (n < max && fgets(line, sizeof(line), f) != NULL) {
-        if (sscanf(line, "%d|%llu|%99[^|]|%99[^|]|%lf|%d",
-            &p[n].id, &p[n].barcode, p[n].name,
-            p[n].category, &p[n].price, &p[n].quantity) == 6) {
-                n++;
+    while (fgets(line, sizeof(line), f) != NULL) {
+        struct Product temp = {0};
+        sscanf(line, "%d|%llu|%99[^|]|%99[^|]|%lf|%d",
+            &temp.id, &temp.barcode, temp.name,
+            temp.category, &temp.price, &temp.quantity);
+            (*p)[*productCount] = temp;
+            (*productCount)++;
+            if (temp.id > 0 && (size_t)temp.id >= *nextProductId) {
+                *nextProductId = (size_t)temp.id + 1;
             }
         }
     fclose(f);
-    *productCount = (size_t) n;
     return;
 }
 
@@ -194,38 +209,49 @@ void saveProducts(struct Product p[], size_t n) {
     fclose(f);
 }
 
-void loadInvoices(struct Invoice invoices[], size_t *invoiceCount , size_t *nextinvoiceId , size_t *invoiceindex) {
+void loadInvoices(struct Invoice invoices[], size_t *invoiceCount, size_t *nextinvoiceId) {
     FILE *f = fopen("invoices.txt", "r");
     if (f == NULL) {
         printf("Error: could not open file for reading.\n");
         return;
     }
-    struct Invoice tempInvoice = {0};
+
     *invoiceCount = 0;
-    *invoiceindex = 0;
     *nextinvoiceId = 1;
     char line[256];
-    int tempID = 0;
+
     while (fgets(line, sizeof(line), f) != NULL) {
         struct InvoiceItem item = {0};
+        size_t in_id = 0;
+        size_t FinvoiceItemCount = 0;
         double totalPrice = 0.0;
 
-
-        sscanf(line, "%zu|%zu|%d|%99[^|]|%d|%lf|%lf",&tempInvoice.in_id, &tempInvoice.itemCount, &item.productId, 
-            item.productName, &item.quantitySold,&item.unitPrice, &totalPrice); 
-
-        item.itemTotal = item.unitPrice * item.quantitySold;
-        if(tempID == tempInvoice.in_id ) {
-            invoices[*invoiceindex] = tempInvoice;
-            invoices[*invoiceindex].items[invoices[*invoiceindex].itemCount] = item;
-            (*invoiceindex)++;
+        if (sscanf(line, "%zu|%zu|%d|%99[^|]|%d|%lf|%lf",
+                   &in_id, &FinvoiceItemCount, &item.productId,
+                   item.productName, &item.quantitySold,
+                   &item.unitPrice, &totalPrice) != 7 || in_id == 0) {
             continue;
-        }else {
-            (*invoiceCount)++;
-            (*nextinvoiceId)++;
         }
-        tempID = tempInvoice.in_id;
-        
+        item.itemTotal = item.unitPrice * item.quantitySold;
+
+        if (*invoiceCount == 0 || in_id != invoices[*invoiceCount - 1].in_id) {
+            if (*invoiceCount >= IN_NUM) {
+                break;
+            }
+            invoices[*invoiceCount] = (struct Invoice){0};
+            invoices[*invoiceCount].in_id = in_id;
+            invoices[*invoiceCount].totalPrice = totalPrice;
+            (*invoiceCount)++;
+            if (in_id >= *nextinvoiceId) {
+                *nextinvoiceId = in_id + 1;
+            }
+        }
+
+        struct Invoice *cur = &invoices[*invoiceCount - 1];
+        if (cur->itemCount < PR_NUM) {
+            cur->items[cur->itemCount] = item;
+            cur->itemCount++;
+        }
     }
     fclose(f);
 }
@@ -251,40 +277,30 @@ void saveInvoices(struct Invoice invoices[], size_t invoiceCount) {
 
 struct Product *addProduct(struct Product *inventory, size_t *productCount, size_t *nextProductId)
 {
-    struct Product *expand = realloc(inventory,(*productCount + 1) * sizeof(*inventory));
-    if (expand == NULL) {
-        printf("Error: could not allocate memory for a new product.\n");
+    if (*productCount == PR_NUM) {
+        printf("Inventory is full. Cannot add more products.\n");
         return inventory;
     }
 
-    inventory = expand;
-
-    const char *categories[] = {"Pain and Inflammation", "Digestive System", "Cold, Cough and Allergy", 
-        "Antibiotic", "Vitamins and Supplements","Heart and Blood", "Diabetes", 
-        "Nerves and Migraine", "Urinary and Sexual Health", "Skin and Mouth"};
-
-    size_t numCategories = sizeof(categories) / sizeof(categories[0]);
-    // size of the array is 8bytes*10 slaots divides by 8bytes = 10 slots
-    
     struct Product newProduct = {0};
-    newProduct.id = *nextProductId;
+    newProduct.id = (int)*nextProductId;
 
-    do{
+    do {
         printf("Enter product name:\n");
         readLine(newProduct.name, sizeof(newProduct.name));
         // this is better than gets(newProduct.name);
     } while (newProduct.name[0] == '\0');
 
-    size_t categoryChoice = 0;
-    do{
-        printf("Enter product category:\n");
-        for (size_t i = 0; i < numCategories; i++) {
-            printf("%zu. %s\n", i + 1, categories[i]);
+    int categoryChoice = 0;
+    do {
+        printf("Enter product category:\n"); 
+        for (size_t i = 0; i < NUM_CATEGORIES; i++) {
+            printf("%zu. %s\n", i + 1, CATEGORIES[i]);
         }
         newProduct.category[0] = '\0';
         categoryChoice = readInt("Choice:\n");
-    } while (categoryChoice < 1 || categoryChoice > numCategories);
-    strcpy(newProduct.category, categories[categoryChoice - 1]);
+    } while (categoryChoice < 1 || categoryChoice > NUM_CATEGORIES);
+    strcpy(newProduct.category, CATEGORIES[categoryChoice - 1]);
 
 
     do {
@@ -309,11 +325,12 @@ struct Product *addProduct(struct Product *inventory, size_t *productCount, size
     } while (newProduct.barcode <= 0);
 
     inventory[*productCount] = newProduct;
-    (*productCount)++;
     (*nextProductId)++;
+    (*productCount)++;
 
     printf("Product added successfully.\n");
     printProduct(&inventory[*productCount - 1], 1);
+
     return inventory;
 }
 
@@ -349,7 +366,7 @@ void sortProductsByText(struct Product *inventory, size_t productCount, char fie
     for (size_t i = 0; i < productCount; i++) {
         int flag = 0;
         for (size_t j = 0; j + 1 < productCount - i; j++) {
-            bool swap = 0;
+            bool swap = false;
 
             if (field == 'n') {
                 swap = strcmp(inventory[j].name, inventory[j + 1].name) > 0;
@@ -363,8 +380,9 @@ void sortProductsByText(struct Product *inventory, size_t productCount, char fie
                 inventory[j + 1] = temp;
                 flag = 1;
             }
-            if(flag == 0) 
-                break;
+        }
+        if (flag == 0) {
+            break;
         }
     }
 }
@@ -418,10 +436,10 @@ void lowStockCheck(struct Product *inventory, size_t productCount)
         printf("The minimum stock cannot be negative. Please enter a valid number.\n");
         lowStockCheck(inventory, productCount);
     } else {
-        int found = 0;
-        for (size_t i = 0; i < productCount; i++) {
-            if (inventory[i].quantity < min) {
-                printProduct(&inventory[i], 1);
+    int found = 0;
+    for (size_t i = 0; i < productCount; i++) {
+        if (inventory[i].quantity < min) {
+            printProduct(&inventory[i], 1);
                 found = 1;
             }
         }
@@ -464,7 +482,6 @@ void removeProduct(struct Product *inventory, size_t *productCount)
                 inventory[j] = inventory[j + 1];
             }
             (*productCount)--;
-            printProduct(&inventory[i], 1);
             printf("Product removed successfully.\n");
             return;
         }
@@ -474,12 +491,6 @@ void removeProduct(struct Product *inventory, size_t *productCount)
 
 void searchAndEditProduct(struct Product *inventory, size_t productCount)
 {
-     const char *categories[] = {"Pain and Inflammation", "Digestive System", "Cold, Cough and Allergy", 
-        "Antibiotic", "Vitamins and Supplements","Heart and Blood", "Diabetes", 
-        "Nerves and Migraine", "Urinary and Sexual Health", "Skin and Mouth"};
-
-    size_t numCategories = sizeof(categories) / sizeof(categories[0]);
-
     int id = readInt("Enter product ID to search: ");
     for (size_t i = 0; i < productCount; i++) {
         if (inventory[i].id == id) {
@@ -491,30 +502,45 @@ void searchAndEditProduct(struct Product *inventory, size_t productCount)
             printf("4. Quantity\n");
             int choice = readInt("Choice: ");
             switch (choice) {
-                case 1:
+                case 1: {
+                    printf("Enter new product name:\n");
                     readLine(inventory[i].name, sizeof(inventory[i].name));
-                    break;
-                case 2:
-                    printf("Enter product category:\n");
-                    for (size_t j = 0; j < numCategories; j++) {
-                    printf("%zu. %s\n", j + 1, categories[j]);
+                    printf("Product updated successfully.\n");
+                    printProduct(&inventory[i], 1);
+                    return;
+                }
+                case 2: {
+                    printf("Enter new product category:\n");
+                    for (size_t j = 0; j < NUM_CATEGORIES; j++) {
+                        printf("%zu. %s\n", j + 1, CATEGORIES[j]);
                     }
-                    size_t categoryChoice = readInt("Choice:\n");
-                    strcpy(inventory[i].category, categories[categoryChoice - 1]);
-                    break;
-                case 3:
+                    int categoryChoice = readInt("Choice:\n");
+                    if (categoryChoice < 1 || (size_t)categoryChoice > NUM_CATEGORIES) {
+                        printf("Invalid category choice.\n");
+                        return;
+                    }
+                    strcpy(inventory[i].category, CATEGORIES[categoryChoice - 1]);
+                    printf("Product updated successfully.\n");
+                    printProduct(&inventory[i], 1);
+                    return;
+                }
+                case 3: {
                     inventory[i].price = readDouble("Enter new price: ");
-                    break;
-                case 4:
+                    printf("Product updated successfully.\n");
+                    printProduct(&inventory[i], 1);
+                    return;
+                }
+                case 4: {
                     inventory[i].quantity = readInt("Enter new quantity: ");
-                    break;
+
+                    printf("Product updated successfully.\n");
+                    printProduct(&inventory[i], 1);
+                    return;
+                }
                 default:
                     printf("Invalid choice.\n");
                     searchAndEditProduct(inventory, productCount);
             }
-            printf("Product updated successfully.\n");
-            printProduct(&inventory[i], 1);
-            return;
         }
     }
     printf("No product found with ID %d.\n", id);
@@ -551,23 +577,18 @@ void searchByName(struct Product *inventory, size_t productCount)
 
 void searchByCategory(struct Product *inventory, size_t productCount)
 {
-    const char *categories[] = {"Pain and Inflammation", "Digestive System", "Cold, Cough and Allergy", 
-        "Antibiotic", "Vitamins and Supplements","Heart and Blood", "Diabetes", 
-        "Nerves and Migraine", "Urinary and Sexual Health", "Skin and Mouth"};
-        
-    size_t numCategories = sizeof(categories) / sizeof(categories[0]);
     printf("Categories:\n");
-    for (size_t i = 0; i < numCategories; i++) {
-        printf("%zu. %s\n", i + 1, categories[i]);
+    for (size_t i = 0; i < NUM_CATEGORIES; i++) {
+        printf("%zu. %s\n", i + 1, CATEGORIES[i]);
     }
     int categoryChoice = 0;
     do{
         categoryChoice = readInt("Enter category to print all products in: ");
-        if (categoryChoice < 1 || (size_t)categoryChoice > numCategories) {
-            printf("Invalid choice. Please enter a number between 1 and %zu.\n", numCategories);
+        if (categoryChoice < 1 || (size_t)categoryChoice > NUM_CATEGORIES) {
+            printf("Invalid choice. Please enter a number between 1 and %zu.\n", NUM_CATEGORIES);
         }
-    } while (categoryChoice < 1 || (size_t)categoryChoice > numCategories);
-    const char *chosenCategory = categories[categoryChoice-1];
+    } while (categoryChoice < 1 || (size_t)categoryChoice > NUM_CATEGORIES);
+    const char *chosenCategory = CATEGORIES[categoryChoice-1];
     int found = 0;
     for (size_t i = 0; i < productCount; i++) {
         if (charCompare(inventory[i].category, chosenCategory)) {
@@ -592,8 +613,8 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
     }
 
     int number_pr = readInt("Enter number of products to sell: ");
-    if (number_pr < 1 || (size_t)number_pr > productCount) {
-        printf("Enter a product count between 1 and %zu.\n", productCount);
+    if (number_pr < 1 || (size_t)number_pr > PR_NUM) {
+        printf("Enter a product count between 1 and %zu.\n", PR_NUM);
         return;
     }
 
@@ -621,8 +642,9 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
                 //(*item).productId  = id;
                 item->quantitySold = quantityToSell;
                 item->unitPrice = inventory[j].price;
+                item->itemTotal = item->unitPrice * item->quantitySold;
                 strcpy(item->productName, inventory[j].name);
-                newInvoice.totalPrice += item->unitPrice * item->quantitySold;
+                newInvoice.totalPrice += item->itemTotal;
                 break;
             }
         }
@@ -681,36 +703,30 @@ int main(void)
     inventory = malloc(PR_NUM * sizeof(struct Product));
     if (inventory == NULL) {
         printf("Error: Failed to allocate memory for inventory.\n");
-        free(inventory);
         return 1;
     }
-    loadProducts(inventory, PR_NUM, &productCount);
+    loadProducts(&inventory, &productCount, &nextProductId);
     // size_t is a integer type used for sizes and counts, typically unsigned
-    nextProductId = productCount + 1;
 
 
     struct Invoice *invoices = NULL;
     size_t invoiceCount = 0;
     size_t nextInvoiceId = 1;
-    size_t invoiceindex = 0;
     invoices = malloc(IN_NUM * sizeof(struct Invoice));
     if (invoices == NULL) {
         printf("Error: Failed to allocate memory for invoices.\n");
-        free(invoices);
+        free(inventory);
         return 1;
     }
-    loadInvoices(invoices, &invoiceCount, &nextInvoiceId, &invoiceindex);
-    nextInvoiceId = invoiceCount + 1;
+    loadInvoices(invoices, &invoiceCount, &nextInvoiceId);
 
     for (;;) {
         // for (;;) means no codition so always true 
         printMenu();
-        int choice;
-        choice = readInt("Please select an option : ");
-
+        int choice = readInt("Please select an option : ");
         switch (choice) {
             case 1:
-                inventory = addProduct(inventory, &productCount, &nextProductId);
+                addProduct(inventory, &productCount, &nextProductId);
                 break;
             case 2:
                 printProduct(inventory, productCount);
@@ -734,7 +750,7 @@ int main(void)
                 lowStockCheck(inventory, productCount);
                 break;
             case 9:
-                sellingInvoice(inventory, productCount , invoices, &invoiceCount, &nextInvoiceId);   
+                sellingInvoice(inventory, productCount, invoices, &invoiceCount, &nextInvoiceId);
                 break;
             case 10:
                 saveProducts(inventory, productCount);

@@ -10,16 +10,6 @@
 #define PR_NUM 150
 #define IN_NUM 150
 
-// Delete current line	Ctrl + Shift + K
-// Rename symbol (across all files)	F2
-// Insert cursor above / below	Ctrl + Alt + ↑ / ↓
-// Insert cursor anywhere	Alt + Click
-// replace Ctrl + H
-// Go to Line number	Ctrl + G
-// copy a line down or up Shift + Alt + ↓ / ↑
-// add cursors to the same word Ctrl + D
-// change the name of the variable F2
-
 void printMenu(void)
 {
     printf("Welcome to the Inventory Management System\n");

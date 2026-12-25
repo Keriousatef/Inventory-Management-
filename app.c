@@ -125,12 +125,12 @@ unsigned long long readBarcode(const char *prompt) {
     printf("%s", prompt);
     if (fgets(buf, sizeof(buf), stdin) == NULL) {
         printf("Input error.\n");
-        return -1;
+        return 0;
     }
     buf[strcspn(buf, "\r\n")] = '\0';
     if (buf[0] == '\0' || buf[0] == '-') {
         printf("Invalid barcode. ");
-        return -1;
+        return 0;
         }
 
     errno = 0;
@@ -138,7 +138,7 @@ unsigned long long readBarcode(const char *prompt) {
     unsigned long long value = strtoull(buf, &end, 10);
     if (errno == ERANGE || *end != '\0') {
         printf("Invalid barcode. ");
-        return -1;
+        return 0;
     }
         return value;
 }
@@ -280,7 +280,7 @@ void addProduct(struct Product *inventory, size_t *productCount, size_t *nextPro
         printf("Enter product name:\n");
         readLine(newProduct.name, sizeof(newProduct.name));
         // this is better than gets(newProduct.name);
-    } while (newProduct.name[0] == '\0');
+    } while (newProduct.name[0] == '\0' || strchr(newProduct.name, '|') != NULL);
 
     int categoryChoice = 0;
     do {
@@ -570,12 +570,14 @@ void searchAndEditProduct(struct Product *inventory, size_t productCount)
             int choice = readInt("Choice: ");
             switch (choice) {
                 case 1: {
+                    char newName[100];
                     printf("Enter new product name:\n");
-                    readLine(inventory[i].name, sizeof(inventory[i].name));
-                    if (inventory[i].name[0] == '\0') {
-                        printf("Product name cannot be empty.\n");
+                    readLine(newName, sizeof(newName));
+                    if (newName[0] == '\0' || strchr(newName, '|') != NULL) {
+                        printf("Name cannot be empty or contain '|'.\n");
                         return;
                     }
+                    strcpy(inventory[i].name, newName);
                     printf("Product updated successfully.\n");
                     printProduct(&inventory[i], 1);
                     return;
@@ -703,7 +705,7 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
                 int quantityToSell = readInt("Enter quantity to sell: ");
                 if (quantityToSell <= 0 || quantityToSell > inventory[j].quantity) {
                     printf("Invalid quantity or insufficient stock. Sale cancelled.\n");
-                    break;
+                    return;
                 }
 
                 struct InvoiceItem *item = &newInvoice.items[newInvoice.itemCount++];
@@ -720,7 +722,7 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
 
         if (!found) {
             printf("No product found with ID %d.\n", id);
-            break;
+            return;
         }
     }
 

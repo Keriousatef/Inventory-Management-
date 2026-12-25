@@ -708,7 +708,7 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
                 int quantityToSell = readInt("Enter quantity to sell: ");
                 if (quantityToSell <= 0 || quantityToSell > inventory[j].quantity) {
                     printf("Invalid quantity or insufficient stock. Sale cancelled.\n");
-                    continue;
+                    break;
                 }
 
                 struct InvoiceItem *item = &newInvoice.items[newInvoice.itemCount++];
@@ -725,7 +725,7 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
 
         if (!found) {
             printf("No product found with ID %d.\n", id);
-            continue;
+            break;
         }
     }
 

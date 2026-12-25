@@ -7,8 +7,8 @@
 #include <limits.h>
 #include <math.h>
 
-#define PR_NUM 150
-#define IN_NUM 150
+#define PR_NUM_MAX 150
+#define IN_NUM_MAX 150
 
 void printMenu(void)
 {
@@ -16,13 +16,15 @@ void printMenu(void)
     printf("1. Add Item\n"); // addProduct
     printf("2. Show Inventory\n"); // printProduct
     printf("3. Search and Edit Item\n"); // searchAndEditProduct
-    printf("4. Sort Inventory\n"); // sortInventory 
-    printf("5. Delete Item\n"); // removeProduct
-    printf("6. Stock In\n"); // addStock 
-    printf("7. stock Out\n"); // removeStock
-    printf("8. Check Low Stock\n"); // lowStockCheck
-    printf("9. Enter an invoice\n");// sellingInvoice
-    printf("10. Exit\n");
+    printf("4. Search by Name\n"); // searchByName
+    printf("5. Search by Category\n"); // searchByCategory
+    printf("6. Sort Inventory\n"); // sortInventory 
+    printf("7. Delete Item\n"); // removeProduct
+    printf("8. Stock In\n"); // addStock 
+    printf("9. stock Out\n"); // removeStock
+    printf("10. Check Low Stock\n"); // lowStockCheck
+    printf("11. Enter an invoice\n");// sellingInvoice
+    printf("12. Exit\n");
 }
 
 struct Product{
@@ -45,7 +47,7 @@ struct InvoiceItem {
 struct Invoice {
     size_t in_id;
     size_t itemCount;
-    struct InvoiceItem items[PR_NUM];
+    struct InvoiceItem items[PR_NUM_MAX];
     double totalPrice;
 };
 
@@ -154,7 +156,7 @@ void printProduct(struct Product *product, size_t productCount)
     }
 }
 
-void loadProducts(struct Product **p, size_t *productCount, size_t *nextProductId) {
+void loadProducts(struct Product *product, size_t *productCount, size_t *nextProductId) {
     *productCount = 0;
     *nextProductId = 1;
 
@@ -166,26 +168,26 @@ void loadProducts(struct Product **p, size_t *productCount, size_t *nextProductI
 
     char line[512];
     while (fgets(line, sizeof(line), f) != NULL) {
-    if (*productCount >= PR_NUM) {
-        break;
+
+        struct Product temp = {0};
+        if (sscanf(line, "%d|%llu|%99[^|]|%99[^|]|%lf|%d",
+                   &temp.id, &temp.barcode, temp.name,
+                   temp.category, &temp.price, &temp.quantity) != 6) {
+            continue;
+        }
+
+        product[*productCount] = temp;
+        (*productCount)++;
+
+        if (temp.id > 0 && (size_t)temp.id >= *nextProductId) {
+            *nextProductId = (size_t)temp.id + 1;
+        }
     }
-    struct Product temp = {0};
-    if (sscanf(line, "%d|%llu|%99[^|]|%99[^|]|%lf|%d",
-               &temp.id, &temp.barcode, temp.name,
-               temp.category, &temp.price, &temp.quantity) != 6) {
-        continue;
-    }
-    (*p)[*productCount] = temp;
-    (*productCount)++;
-    if (temp.id > 0 && (size_t)temp.id >= *nextProductId) {
-        *nextProductId = (size_t)temp.id + 1;
-    }
-}
+
     fclose(f);
-    return;
 }
 
-void saveProducts(struct Product p[], size_t n) {
+void saveProducts(struct Product product[], size_t n) {
     FILE *f = fopen("products.txt", "w");
     if (f == NULL){
         printf("Error: could not open file for writing.\n");
@@ -193,8 +195,8 @@ void saveProducts(struct Product p[], size_t n) {
     }
     for (size_t i = 0; i < n; i++)
         fprintf(f, "%d|%llu|%s|%s|%.2lf|%d\n",
-                p[i].id, p[i].barcode, p[i].name,
-                p[i].category, p[i].price, p[i].quantity);
+                product[i].id, product[i].barcode, product[i].name,
+                product[i].category, product[i].price, product[i].quantity);
     fclose(f);
 }
 
@@ -224,7 +226,7 @@ void loadInvoices(struct Invoice invoices[], size_t *invoiceCount, size_t *nexti
         item.itemTotal = item.unitPrice * item.quantitySold;
 
         if (*invoiceCount == 0 || in_id != invoices[*invoiceCount - 1].in_id) {
-            if (*invoiceCount >= IN_NUM) {
+            if (*invoiceCount >= IN_NUM_MAX) {
                 break;
             }
             invoices[*invoiceCount] = (struct Invoice){0};
@@ -237,7 +239,7 @@ void loadInvoices(struct Invoice invoices[], size_t *invoiceCount, size_t *nexti
         }
 
         struct Invoice *cur = &invoices[*invoiceCount - 1];
-        if (cur->itemCount < PR_NUM) {
+        if (cur->itemCount < PR_NUM_MAX) {
             cur->items[cur->itemCount] = item;
             cur->itemCount++;
         }
@@ -264,11 +266,11 @@ void saveInvoices(struct Invoice invoices[], size_t invoiceCount) {
     fclose(f);
 }
 
-struct Product *addProduct(struct Product *inventory, size_t *productCount, size_t *nextProductId)
+void addProduct(struct Product *inventory, size_t *productCount, size_t *nextProductId)
 {
-    if (*productCount == PR_NUM) {
+    if (*productCount == PR_NUM_MAX) {
         printf("Inventory is full. Cannot add more products.\n");
-        return inventory;
+        return;
     }
 
     struct Product newProduct = {0};
@@ -320,20 +322,20 @@ struct Product *addProduct(struct Product *inventory, size_t *productCount, size
     printf("Product added successfully.\n");
     printProduct(&inventory[*productCount - 1], 1);
 
-    return inventory;
+    return;
 }
 
-void sortProductsByNumber(struct Product *inventory, size_t productCount, char category)
+void sortProductsByNumber(struct Product *inventory, size_t productCount, char field)
 {
     for (size_t i = 0; i < productCount; i++) {
         int flag = 0;
         for (size_t j = 0; j + 1 < productCount - i; j++) {
             bool swap = 0;
-            if (category == 'i') {
+            if (field == 'i') {
                 swap = inventory[j].id > inventory[j + 1].id;
-            } else if (category == 'p') {
+            } else if (field == 'p') {
                 swap = inventory[j].price > inventory[j + 1].price;
-            } else if (category == 'q') {
+            } else if (field == 'q') {
                 swap = inventory[j].quantity > inventory[j + 1].quantity;
             }
 
@@ -392,6 +394,11 @@ void sortProductsByText(struct Product *inventory, size_t productCount, char fie
 
 void sortInventory(struct Product *inventory, size_t productCount)
 {
+    if (productCount == 0) {
+        printf("There are no products to sort.\n");
+        return;
+    }
+    
     if (productCount < 2) {
         printf("There are not enough products to sort.\n");
         return;
@@ -427,101 +434,132 @@ void sortInventory(struct Product *inventory, size_t productCount)
     }
 
     printf("Inventory sorted successfully:\n");
-    for (size_t i = 0; i < productCount; i++) {
-        printProduct(&inventory[i], 1);
-    }
+    printProduct(inventory, productCount);
 }
 
 void lowStockCheck(struct Product *inventory, size_t productCount)
 {
     int min;
-    do {
-        min = readInt("Enter the low stock least number to check: ");
-        if (min < 0) {
-            printf("The minimum stock cannot be negative. Please enter a valid number.\n");
-        }
-    } while (min < 0);
+    min = readInt("Enter the low stock least number to check: ");
+    if (min < 0) {
+        printf("The minimum stock cannot be negative. Please enter a valid number.\n");
+        return lowStockCheck(inventory, productCount);
+    }
 
     int found = 0;
+    int count = 0;
     for (size_t i = 0; i < productCount; i++) {
         if (inventory[i].quantity < min) {
             printProduct(&inventory[i], 1);
             found = 1;
+            count++;
         }
     }
     if (found == 0) {
         printf("No products found with stock below the minimum.\n");
         return;
     }
-    printf("Products with stock below %d:\n", min);
+    printf("%d products found with stock below %d:\n", count, min);
 }
 
 void addStock(struct Product *inventory, size_t productCount)
 {
-    int id = readInt("Enter product ID: ");
+    int productNumber = readInt("Enter number of product to add stock to: ");
+    for(int i = 0; i < productNumber; i++) {
+        int id = readInt("Enter product ID: ");
+        int flag = 0;
 
-    for(size_t i = 0; i < productCount; i++) {
-        if (inventory[i].id == id) {
-            printProduct(&inventory[i], 1);
-            int stockIn = readInt("Enter stock to add: ");
-            if (stockIn < 0) {
-                printf("Stock in cannot be negative.\n");
-                return;
-            }
-            if (inventory[i].quantity < 0 ||
-                stockIn > INT_MAX - inventory[i].quantity) {
-                printf("Stock quantity would exceed the supported range.\n");
-                return;
-            }
-            inventory[i].quantity += stockIn;
-            printProduct(&inventory[i], 1);
-            printf("Stock updated successfully.\n");
-            return;
+        for(size_t j = 0; j < productCount; j++) {
+            if (inventory[j].id == id) {
+                flag = 1;
+                printProduct(&inventory[j], 1);
+                int stockIn = readInt("Enter stock to add: ");
+                if (stockIn < 0) {
+                    printf("Stock in cannot be negative.\n");
+                    break;
+                }
+                if (stockIn == 0) {
+                    printf("enter a valid stock amount.\n");
+                    break;
+                }
+                inventory[j].quantity += stockIn;
+                printProduct(&inventory[j], 1);
+                printf("Stock updated successfully.\n");
+                break;
+            } 
+        }
+        if (flag == 0) {
+            printf("No product found with ID %d.\n", id);
         }
     }
-    printf("No product found with ID %d.\n", id);
 }
 
 void removeStock(struct Product *inventory, size_t productCount)
 {
-    int id = readInt("Enter product ID: ");
+    int productNumber = readInt("Enter number of product to remove stock of: ");
+    for(int i = 0; i < productNumber; i++) {
+        int id = readInt("Enter product ID: ");
+        int flag = 0;
 
-    for(size_t i = 0; i < productCount; i++) {
-        if (inventory[i].id == id) {
-            printProduct(&inventory[i], 1);
-            int stockout = readInt("Enter stock to remove: ");
-            if (stockout < 0) {
-                printf("Stock out cannot be negative.\n");
-                return;
-            }
-            if (inventory[i].quantity <= 0 || stockout >= inventory[i].quantity) {
-                inventory[i].quantity = 0;
-            } else {
-                inventory[i].quantity -= stockout;
-            }
-            printProduct(&inventory[i], 1);
-            printf("Stock updated successfully.\n");
-            return;
+        for(size_t j = 0; j < productCount; j++) {
+            if (inventory[j].id == id) {
+                flag = 1;
+                printProduct(&inventory[j], 1);
+                int stockOut = readInt("Enter stock to remove: ");
+		        if (stockOut < 0) {
+                    printf("Stock out cannot be negative.\n");
+                    break;
+                }
+                if (stockOut > inventory[j].quantity) {
+                    printf("Stock out cannot exceed the current quantity.\n");
+                    break;
+                }
+                if (stockOut == 0) {
+                    printf("enter a valid stock amount.\n");
+                    break;
+                }
+                inventory[j].quantity -= stockOut;
+                printProduct(&inventory[j], 1);
+                printf("Stock updated successfully.\n");
+                break;
+            } 
+        }
+        if (flag == 0) {
+            printf("No product found with ID %d.\n", id);
         }
     }
-    printf("No product found with ID %d.\n", id);
 }
 
 void removeProduct(struct Product *inventory, size_t *productCount)
 {
     int id = readInt("Enter product ID to remove: ");
+    size_t foundIndex = *productCount;
+
     for (size_t i = 0; i < *productCount; i++) {
         if (inventory[i].id == id) {
             printProduct(&inventory[i], 1);
-            for (size_t j = i; j + 1 < *productCount; j++) {
-                inventory[j] = inventory[j + 1];
-            }
-            (*productCount)--;
-            printf("Product removed successfully.\n");
-            return;
+            foundIndex = i;
+         break;
         }
     }
-    printf("No product found with ID %d.\n", id);
+
+    if (foundIndex == *productCount) {
+        printf("No product found with ID %d.\n", id);
+        return;
+    }
+
+    for (size_t j = foundIndex; j + 1 < *productCount; j++) {
+        inventory[j] = inventory[j + 1];
+    }
+    (*productCount)--;
+
+    for (size_t i = 0; i < *productCount; i++) {
+        if (inventory[i].id > id) {
+            inventory[i].id--;
+        }
+    }
+
+    printf("Product removed successfully.\n");
 }
 
 void searchAndEditProduct(struct Product *inventory, size_t productCount)
@@ -587,7 +625,7 @@ void searchAndEditProduct(struct Product *inventory, size_t productCount)
                 }
                 default:
                     printf("Invalid choice.\n");
-                    return;
+                    searchAndEditProduct(inventory, productCount);
             }
         }
     }
@@ -643,14 +681,14 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
         printf("Inventory is empty.\n");
         return;
     }
-    if (*invoiceCount >= IN_NUM) {
+    if (*invoiceCount >= IN_NUM_MAX) {
         printf("Invoice storage is full.\n");
         return;
     }
 
     int number_pr = readInt("Enter number of products to sell: ");
-    if (number_pr < 1 || (size_t)number_pr > PR_NUM) {
-        printf("Enter a product count between 1 and %d.\n", PR_NUM);
+    if (number_pr < 1 || (size_t)number_pr > PR_NUM_MAX) {
+        printf("Enter a product count between 1 and %d.\n", PR_NUM_MAX);
         return;
     }
 
@@ -670,7 +708,7 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
                 int quantityToSell = readInt("Enter quantity to sell: ");
                 if (quantityToSell <= 0 || quantityToSell > inventory[j].quantity) {
                     printf("Invalid quantity or insufficient stock. Sale cancelled.\n");
-                    return;
+                    continue;
                 }
 
                 struct InvoiceItem *item = &newInvoice.items[newInvoice.itemCount++];
@@ -686,8 +724,8 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
         }
 
         if (!found) {
-            printf("No product found with ID %d. Sale cancelled.\n", id);
-            return;
+            printf("No product found with ID %d.\n", id);
+            continue;
         }
     }
 
@@ -714,19 +752,19 @@ int main(void)
     struct Product *inventory = NULL;
     size_t productCount = 0;
     size_t nextProductId = 1;
-    inventory = malloc(PR_NUM * sizeof(struct Product));
+    inventory = malloc(PR_NUM_MAX * sizeof(struct Product));
     if (inventory == NULL) {
         printf("Error: Failed to allocate memory for inventory.\n");
         return 1;
     }
-    loadProducts(&inventory, &productCount, &nextProductId);
+    loadProducts(inventory, &productCount, &nextProductId);
     // size_t is a integer type used for sizes and counts, typically unsigned
 
 
     struct Invoice *invoices = NULL;
     size_t invoiceCount = 0;
     size_t nextInvoiceId = 1;
-    invoices = malloc(IN_NUM * sizeof(struct Invoice));
+    invoices = malloc(IN_NUM_MAX * sizeof(struct Invoice));
     if (invoices == NULL) {
         printf("Error: Failed to allocate memory for invoices.\n");
         free(inventory);
@@ -749,24 +787,30 @@ int main(void)
                 searchAndEditProduct(inventory, productCount);
                 break;
             case 4:
-                sortInventory(inventory, productCount);
+                searchByName(inventory, productCount);
                 break;
             case 5:
-                removeProduct(inventory, &productCount);
+                searchByCategory(inventory, productCount);
                 break;
             case 6:
-                addStock(inventory, productCount);
+                sortInventory(inventory, productCount);
                 break;
             case 7:
-                removeStock(inventory, productCount);
+                removeProduct(inventory, &productCount);
                 break;
             case 8:
-                lowStockCheck(inventory, productCount);
+                addStock(inventory, productCount);
                 break;
             case 9:
-                sellingInvoice(inventory, productCount, invoices, &invoiceCount, &nextInvoiceId);
+                removeStock(inventory, productCount);
                 break;
             case 10:
+                lowStockCheck(inventory, productCount);
+                break;
+            case 11:
+                sellingInvoice(inventory, productCount, invoices, &invoiceCount, &nextInvoiceId);
+                break;
+            case 12:
                 saveProducts(inventory, productCount);
                 saveInvoices(invoices, invoiceCount);
                 free(inventory);

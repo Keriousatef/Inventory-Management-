@@ -76,7 +76,7 @@ int readInt(const char *prompt) {
     printf("%s", prompt);
     if (fgets(buf, sizeof(buf), stdin) == NULL) {
          printf("Input error.\n");
-         return 0;
+         return -1;
         }
     buf[strcspn(buf, "\r\n")] = '\0';
     // strcspn -> finds index of \r\n the it is replaced by \0 "string terminator"
@@ -86,11 +86,11 @@ int readInt(const char *prompt) {
 
     if (buf[0] == '\0' || *end != '\0') {
     printf("Invalid integer. ");
-    return 0;
+    return -1;
     }
     if (errno == ERANGE || value < INT_MIN || value > INT_MAX) {
     printf("Integer out of range. ");
-    return 0;
+    return -1;
     }
     return (int)value;
 }
@@ -100,7 +100,7 @@ double readDouble(const char *prompt) {
     printf("%s", prompt);
     if (fgets(buf, sizeof(buf), stdin) == NULL) {
         printf("Input error.\n");
-        return 0;
+        return -1;
     }
 
     buf[strcspn(buf, "\r\n")] = '\0';
@@ -110,11 +110,11 @@ double readDouble(const char *prompt) {
 
     if (buf[0] == '\0' || *end != '\0') {
         printf("Invalid number. ");
-        return 0;
+        return -1;
     }
     if (errno == ERANGE || !isfinite(value)) {
         printf("Number out of range. ");
-        return 0;
+        return -1;
     }
 
         return value;
@@ -125,12 +125,12 @@ unsigned long long readBarcode(const char *prompt) {
     printf("%s", prompt);
     if (fgets(buf, sizeof(buf), stdin) == NULL) {
         printf("Input error.\n");
-        return 0;
+        return -1;
     }
     buf[strcspn(buf, "\r\n")] = '\0';
     if (buf[0] == '\0' || buf[0] == '-') {
         printf("Invalid barcode. ");
-        return 0;
+        return -1;
         }
 
     errno = 0;
@@ -138,7 +138,7 @@ unsigned long long readBarcode(const char *prompt) {
     unsigned long long value = strtoull(buf, &end, 10);
     if (errno == ERANGE || *end != '\0') {
         printf("Invalid barcode. ");
-        return 0;
+        return -1;
     }
         return value;
 }
@@ -167,7 +167,7 @@ void loadProducts(struct Product *product, size_t *productCount, size_t *nextPro
     }
 
     char line[512];
-    while (fgets(line, sizeof(line), f) != NULL) {
+    while (*productCount < PR_NUM_MAX && fgets(line, sizeof(line), f) != NULL) {
 
         struct Product temp = {0};
         if (sscanf(line, "%d|%llu|%99[^|]|%99[^|]|%lf|%d",
@@ -553,12 +553,6 @@ void removeProduct(struct Product *inventory, size_t *productCount)
     }
     (*productCount)--;
 
-    for (size_t i = 0; i < *productCount; i++) {
-        if (inventory[i].id > id) {
-            inventory[i].id--;
-        }
-    }
-
     printf("Product removed successfully.\n");
 }
 
@@ -626,6 +620,7 @@ void searchAndEditProduct(struct Product *inventory, size_t productCount)
                 default:
                     printf("Invalid choice.\n");
                     searchAndEditProduct(inventory, productCount);
+                    return;
             }
         }
     }

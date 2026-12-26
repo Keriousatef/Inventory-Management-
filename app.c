@@ -24,7 +24,8 @@ void printMenu(void)
     printf("9. stock Out\n"); // removeStock
     printf("10. Check Low Stock\n"); // lowStockCheck
     printf("11. Enter an invoice\n");// sellingInvoice
-    printf("12. Exit\n");
+    printf("12. Show Invoices\n");// printInvoices
+    printf("13. Exit\n");
 }
 
 struct Product{
@@ -256,11 +257,11 @@ void saveInvoices(struct Invoice invoices[], size_t invoiceCount) {
     for (size_t i = 0; i < invoiceCount; i++) {
         for (size_t j = 0; j < invoices[i].itemCount; j++) {
             const struct InvoiceItem *item = &invoices[i].items[j];
-           fprintf(f, "%zu|%zu|%d|%s|%d|%.2lf|%.2lf\n",
-        invoices[i].in_id, invoices[i].itemCount,
-        item->productId, item->productName,
-        item->quantitySold, item->unitPrice,
-        invoices[i].totalPrice);
+            fprintf(f, "%zu|%zu|%d|%s|%d|%.2lf|%.2lf\n",
+            invoices[i].in_id, invoices[i].itemCount,
+            item->productId, item->productName,
+            item->quantitySold, item->unitPrice,
+            invoices[i].totalPrice);
         }
     }
     fclose(f);
@@ -444,6 +445,7 @@ void lowStockCheck(struct Product *inventory, size_t productCount)
     if (min < 0) {
         printf("The minimum stock cannot be negative. Please enter a valid number.\n");
         return lowStockCheck(inventory, productCount);
+        return;
     }
 
     int found = 0;
@@ -742,7 +744,16 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
     printf("\nInvoice #%zu saved. Total: %.2lf\n",newInvoice.in_id, newInvoice.totalPrice);
 }
 
-
+void printInvoices(struct Invoice *Invoices, size_t invoicesCount){
+    for (size_t i = 0; i < invoicesCount; i++) {
+        printf("Invoice #%zu: Total = %.2lf\n", Invoices[i].in_id, Invoices[i].totalPrice);
+        for (size_t j = 0; j < Invoices[i].itemCount; j++) {
+            struct InvoiceItem *item = &Invoices[i].items[j];
+            printf("  Product ID: %d | Name: %s | Quantity Sold: %d | Unit Price: %.2lf | Item Total: %.2lf\n",
+                   item->productId, item->productName, item->quantitySold, item->unitPrice, item->itemTotal);
+        }
+    }
+}
 
 int main(void)
 {
@@ -808,6 +819,9 @@ int main(void)
                 sellingInvoice(inventory, productCount, invoices, &invoiceCount, &nextInvoiceId);
                 break;
             case 12:
+                printInvoices(invoices, invoiceCount);
+                break;
+            case 13:
                 saveProducts(inventory, productCount);
                 saveInvoices(invoices, invoiceCount);
                 free(inventory);

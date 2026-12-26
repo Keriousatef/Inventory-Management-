@@ -25,7 +25,8 @@ void printMenu(void)
     printf("10. Check Low Stock\n"); // lowStockCheck
     printf("11. Enter an invoice\n");// sellingInvoice
     printf("12. Show Invoices\n");// printInvoices
-    printf("13. Exit\n");
+    printf("13. Show Stock Of A Product\n");
+    printf("14. Exit\n");
 }
 
 struct Product{
@@ -459,7 +460,7 @@ void lowStockCheck(struct Product *inventory, size_t productCount)
     min = readInt("Enter the low stock least number to check: ");
     if (min < 0) {
         printf("The minimum stock cannot be negative. Please enter a valid number.\n");
-        return lowStockCheck(inventory, productCount);
+        lowStockCheck(inventory, productCount);
         return;
     }
 
@@ -773,7 +774,22 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
     printInvoice(&invoices[*invoiceCount - 1]);
 }
 
-
+void showStock(struct Product *invntory, size_t productCount, int id_SEARCH, size_t counter){
+    if(counter < productCount){
+        if(invntory[(int)counter].id == id_SEARCH){
+            printProduct(&invntory[counter], 1);
+            return;
+        }
+        else
+        {
+            showStock(invntory, productCount, id_SEARCH, counter + 1);
+        }
+    }
+    else
+    {
+        printf("No product found with ID Hello %d.\n", id_SEARCH);
+    }
+}
 
 
 int main(void)
@@ -843,6 +859,10 @@ int main(void)
                 printInvoices(invoices, invoiceCount);
                 break;
             case 13:
+                int id = readInt("Enter product ID to check stock: ");
+                showStock(inventory, productCount, id , 0);
+                break;
+            case 14:
                 saveProducts(inventory, productCount);
                 saveInvoices(invoices, invoiceCount);
                 free(inventory);

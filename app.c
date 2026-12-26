@@ -238,7 +238,7 @@ void loadInvoices(struct Invoice invoices[], size_t *invoiceCount, size_t *nexti
                 *nextinvoiceId = in_id + 1;
             }
         }
-
+            
         struct Invoice *cur = &invoices[*invoiceCount - 1];
         if (cur->itemCount < PR_NUM_MAX) {
             cur->items[cur->itemCount] = item;

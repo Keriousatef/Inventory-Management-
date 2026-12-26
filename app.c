@@ -157,6 +157,21 @@ void printProduct(struct Product *product, size_t productCount)
     }
 }
 
+void printInvoice(struct Invoice *Invoice){
+    printf("Invoice #%zu: Total = %.2lf\n", Invoice->in_id, Invoice->totalPrice);
+    for (size_t j = 0; j < Invoice->itemCount; j++) {
+        struct InvoiceItem *item = &Invoice->items[j];
+        printf("  Product ID: %d | Name: %s | Quantity Sold: %d | Unit Price: %.2lf | Item Total: %.2lf\n",
+                   item->productId, item->productName, item->quantitySold, item->unitPrice, item->itemTotal);
+    }
+}
+
+void printInvoices(struct Invoice *Invoices, size_t invoicesCount){
+    for (size_t i = 0; i < invoicesCount; i++) {
+        printInvoice(&Invoices[i]);
+    }
+}
+
 void loadProducts(struct Product *product, size_t *productCount, size_t *nextProductId) {
     *productCount = 0;
     *nextProductId = 1;
@@ -238,7 +253,7 @@ void loadInvoices(struct Invoice invoices[], size_t *invoiceCount, size_t *nexti
                 *nextinvoiceId = in_id + 1;
             }
         }
-            
+
         struct Invoice *cur = &invoices[*invoiceCount - 1];
         if (cur->itemCount < PR_NUM_MAX) {
             cur->items[cur->itemCount] = item;
@@ -697,8 +712,21 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
     for (int i = 0; i < number_pr; i++) {
         printf("Enter product %d ID to sell:\n", i + 1);
         int id = readInt("Product ID: ");
-
         int found = 0;
+        int duplicated = 0;
+        for(int k = 0; k < i; k++) {
+            if (newInvoice.items[k].productId == id) {
+                printf("Product ID %d has already been added to this invoice. Please enter a different product.\n", id);
+                duplicated = 1;
+                break;
+            }
+        }
+
+        if (duplicated) {
+            i--;
+            continue;
+        }
+
         for (size_t j = 0; j < productCount; j++) {
             if (inventory[j].id == id) {
                 found = 1;
@@ -742,18 +770,11 @@ void sellingInvoice(struct Product *inventory, size_t productCount, struct Invoi
     (*nextInvoiceId)++;
 
     printf("\nInvoice #%zu saved. Total: %.2lf\n",newInvoice.in_id, newInvoice.totalPrice);
+    printInvoice(&invoices[*invoiceCount - 1]);
 }
 
-void printInvoices(struct Invoice *Invoices, size_t invoicesCount){
-    for (size_t i = 0; i < invoicesCount; i++) {
-        printf("Invoice #%zu: Total = %.2lf\n", Invoices[i].in_id, Invoices[i].totalPrice);
-        for (size_t j = 0; j < Invoices[i].itemCount; j++) {
-            struct InvoiceItem *item = &Invoices[i].items[j];
-            printf("  Product ID: %d | Name: %s | Quantity Sold: %d | Unit Price: %.2lf | Item Total: %.2lf\n",
-                   item->productId, item->productName, item->quantitySold, item->unitPrice, item->itemTotal);
-        }
-    }
-}
+
+
 
 int main(void)
 {
